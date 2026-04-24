@@ -1,0 +1,7 @@
+--- Transformer Perplexity Evaluation Report ---
+Final Training Loss: 0.0335
+Final Perplexity: 1.0341
+
+Interpretation:
+Perplexity measures how 'surprised' or 'confused' the model is when predicting the next musical note.
+A score closer to 1.0 indicates that the Transformer has successfully learned the structural rules of the music dataset and is highly confident in its autoregressive predictions.

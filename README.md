@@ -60,3 +60,67 @@ Our framework approaches symbolic music generation as an unsupervised sequence m
 ├── train.py                    # Main model training pipeline
 ├── requirements.txt            # Python dependencies
 └── README.md
+
+## 🚀 Quickstart Guide
+
+### 1. Installation
+
+Clone the repository and install the required dependencies:
+
+```bash
+git clone https://github.com/your-username/music-generation-dl.git
+cd music-generation-dl
+pip install -r requirements.txt
+```
+
+### 2. Data Preparation
+
+Place your MIDI files inside `data/raw_midi/` and run the symbolic preprocessing pipeline to generate quantized piano-roll matrices (16 steps per bar, 128 pitch range):
+
+```bash
+python preprocess.py --input_dir data/raw_midi --output_dir data/processed_tensors --seq_len 300
+```
+
+### 3. Model Training
+
+Run training sequentially for each task:
+
+```bash
+# Train LSTM Autoencoder (Task 1)
+python train.py --model ae --epochs 150 --lr 1e-4
+
+# Train VAE with KL-Annealing (Task 2)
+python train.py --model vae --epochs 150 --kl_anneal_epochs 50
+
+# Train Autoregressive Transformer (Task 3)
+python train.py --model transformer --epochs 100 --batch_size 64
+
+# Fine-tune Transformer via RLHF Policy Gradient (Task 4)
+python train.py --model rlhf --pretrained_ckpt checkpoints/transformer.pt
+```
+
+### 4. Generating MIDI Samples
+
+Generate new MIDI tracks using the trained models and stochastic Bernoulli sampling:
+
+```bash
+python generate.py --model rlhf --checkpoint checkpoints/rlhf_final.pt --output_dir samples/ --num_samples 10
+```
+
+---
+
+## 💡 Key Engineering Breakthroughs
+
+> **Fixing "Posterior Collapse" in VAEs:**
+> During early VAE experiments, the network learned to ignore the encoder latent code because the KL loss penalized non-Gaussian distributions too early. Implementing a dynamic $\beta$-annealing schedule allowed the network to prioritize sequence reconstruction before enforcing the Gaussian constraint, unlocking a massive jump in rhythm diversity ($0.2199 \rightarrow 0.6592$).
+
+> **Solving "Threshold Collapse" in Autoregressive Generation:**
+> After RLHF fine-tuning, evaluating generated outputs with a hard probability cutoff ($P > 0.5$) resulted in absolute silence because policy gradients lowered raw confidence scores to avoid token spam penalties. Replacing hard cutoffs with **Stochastic Bernoulli Sampling** preserved subtle probabilities and restored rich, expressive polyphonic music.
+
+---
+
+## 👤 Author
+
+**Muntasir Mamun Sakib**  
+Department of Computer Science and Engineering  
+BRAC University, Dhaka, Bangladesh
